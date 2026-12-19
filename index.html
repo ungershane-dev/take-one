@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take One studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Take One — a personal AI video studio. Image/idea -> video via fal.ai (Seedance 2.0, Veo 3.1, Kling 2.5). */
+:root{color-scheme:dark;--bg:#0c1112;--panel:#141b1d;--panel2:#1b2427;--line:#29353a;--ink:#eef3f1;--mute:#93a4a2;--acc:#ff5a3c;--acc-ink:#1a0703;--teal:#3fd0c9;--ok:#5ad19a;--bad:#ff8172;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Archivo,sans-serif;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+a{color:var(--teal)}
+.hide{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn:hover{border-color:#3d4c51}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.f{display:block;font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:500}
+select,input[type=text],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+textarea{resize:vertical;min-height:110px}
+select{min-height:44px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:rgba(12,17,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Big Shoulders Display",Archivo,system-ui,sans-serif;font-weight:800;font-size:26px;letter-spacing:.04em}
+.rec{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,90,60,.18);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav.tabs button{border:0;background:none;border-radius:999px;min-height:38px;padding:0 16px;font-weight:600;color:var(--mute)}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.hdr-r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.keydot{width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.keydot.on{background:var(--ok)}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+</style>
+<header>
+  <div class="logo"><span class="rec" aria-hidden="true"></span>TAKE ONE</div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-create" data-tab="create" aria-selected="true">Create</button>
+    <button role="tab" id="tab-story" data-tab="story" aria-selected="false">Storyboard</button>
+    <button role="tab" id="tab-lib" data-tab="lib" aria-selected="false">Library <span id="libCount" class="muted"></span></button>
+  </nav>
+  <div class="hdr-r">
+    <span class="pill" id="activePill" title="Generations in progress"></span>
+    <button class="btn sm" id="openKey"><span class="keydot" id="keyDot"></span><span id="keyLbl">Add API key</span></button>
+  </div>
+</header>
+
+<!-- ============ CREATE ============ -->
+<style>
+main{max-width:1440px;margin:0 auto;padding:20px}
+.create{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:920px){.create{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.ctl{display:flex;flex-direction:column;gap:18px}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.sec-t b{font-size:14px;font-weight:600}
+.frames{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:8px;align-items:center}
+.slot{position:relative;aspect-ratio:4/3;border:1.5px dashed #3a484d;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:8px;font-size:13px;color:var(--mute);overflow:hidden;cursor:pointer}
+.slot:hover,.slot.drag{border-color:var(--teal);color:var(--ink)}
+.slot b{color:var(--ink);font-size:14px}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.7);font-size:18px;line-height:1;z-index:2}
+.slot .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.72);border-radius:6px;padding:2px 8px;font-size:12px;color:#fff;z-index:2}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.swap{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#062321;font-weight:600}
+.models{display:grid;gap:8px}
+.mcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px}
+.mcard[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mcard b{font-size:15px}
+.mcard .p{font-size:13px;color:var(--ink);font-weight:600;text-align:right}
+.mcard span.d{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.gobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel);padding-top:12px;border-top:1px solid var(--line)}
+.cost{font-size:14px}
+.cost b{font-size:20px;font-family:"Big Shoulders Display",Archivo,system-ui,sans-serif;letter-spacing:.02em}
+.mode{font-size:13px;color:var(--teal);font-weight:600}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.err{background:rgba(255,129,114,.12);border:1px solid rgba(255,129,114,.4);color:#ffd2cc;border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+<main>
+<section id="view-create" class="create" role="tabpanel" aria-labelledby="tab-create">
+  <div class="panel ctl">
+    <div>
+      <div class="sec-t"><b>Frames</b><span class="mode" id="modeLbl">Text → video</span></div>
+      <div class="frames">
+        <div class="slot" id="slotStart"></div>
+        <button class="swap" id="swapBtn" title="Swap start and end frames" aria-label="Swap start and end frames">⇄</button>
+        <div class="slot" id="slotEnd"></div>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">Add a start frame to animate a photo. Add an end frame too and the model moves from one to the other. Leave both empty to make a video from words alone.</p>
+    </div>
+    <div>
+      <div class="sec-t"><b><label for="prompt">Idea</label></b><button class="btn sm" id="enhanceBtn" type="button" title="Add cinematic detail cues">Add detail cues</button></div>
+      <textarea id="prompt" placeholder="Describe the shot: who or what is in it, what happens, the mood."></textarea>
+    </div>
+    <div>
+      <div class="sec-t"><b>Camera move</b></div>
+      <div class="chips" id="camChips"></div>
+    </div>
+    <div>
+      <div class="sec-t"><b>Look</b></div>
+      <div class="chips" id="lookChips"></div>
+    </div>
+    <div>
+      <div class="sec-t"><b>Model</b><span class="small muted">via fal.ai</span></div>
+      <div class="models" id="modelPick"></div>
+    </div>
+    <div class="params" id="params"></div>
+    <details>
+      <summary>More options</summary>
+      <div style="display:grid;gap:10px;margin-top:8px">
+        <div id="negWrap"><label class="f" for="neg">Avoid (negative prompt)</label><input type="text" id="neg" placeholder="blur, distortion, extra fingers"></div>
+        <div><label class="f">Final prompt sent to the model</label><div id="finalPrompt" class="small muted" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap"></div></div>
+      </div>
+    </details>
+    <div id="createErr" class="err hide" role="alert"></div>
+    <div class="gobar">
+      <div class="cost"><span class="muted">Estimated cost</span><br><b id="costLbl">—</b></div>
+      <button class="btn pri" id="goBtn">Generate shot</button>
+    </div>
+  </div>
+
+<style>
+.stagewrap{display:flex;flex-direction:column;gap:16px}
+.stage{position:relative;background:#000;border-radius:var(--r);min-height:min(62vh,640px);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+.stage::before,.stage::after{content:"";position:absolute;width:38px;height:38px;border:2px solid rgba(255,255,255,.28);pointer-events:none;z-index:1}
+.stage::before{top:14px;left:14px;border-right:0;border-bottom:0}
+.stage::after{bottom:14px;right:14px;border-left:0;border-top:0}
+.stage video{width:100%;height:100%;max-height:72vh;object-fit:contain;background:#000;display:block}
+.empty{padding:40px 28px;max-width:640px;text-align:center}
+.empty h2{font-size:clamp(34px,5vw,52px)}
+.empty p{color:var(--mute)}
+.starters{display:grid;gap:8px;margin-top:18px;text-align:left}
+.starters button{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:12px;padding:12px 14px;text-align:left;min-height:44px}
+.starters button:hover{border-color:var(--acc)}
+.prog{text-align:center;padding:30px}
+.ring{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(255,255,255,.1);border-top-color:var(--acc);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog h3{font-size:30px}
+.prog .t{font-variant-numeric:tabular-nums;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.meta p{margin:0;font-size:14px;color:var(--mute);flex:1 1 300px}
+.meta .acts{display:flex;gap:8px;flex-wrap:wrap}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.take{flex:none;width:150px;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0;overflow:hidden;text-align:left}
+.take[aria-current=true]{border-color:var(--acc)}
+.take .th{aspect-ratio:16/10;background:#000 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.take .th video{width:100%;height:100%;object-fit:cover}
+.take span{display:block;padding:6px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:2px 6px;background:var(--panel2)}
+.st.done{color:var(--ok)}.st.failed{color:var(--bad)}.st.run{color:var(--acc)}
+</style>
+  <div class="stagewrap">
+    <div class="stage" id="stage"></div>
+    <div class="meta" id="stageMeta"></div>
+    <div>
+      <div class="sec-t"><b>Recent takes</b><button class="btn sm" data-goto="lib">See all</button></div>
+      <div class="strip" id="strip"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORYBOARD ============ -->
+<style>
+.story{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:920px){.story{grid-template-columns:minmax(0,1fr)}}
+.story h2{font-size:34px;margin-bottom:6px}
+.charslot{aspect-ratio:1/1}
+.radios{display:grid;gap:6px}
+.radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;cursor:pointer}
+.radio input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px}
+.radio.dis{opacity:.5;cursor:not-allowed}
+.scenes{display:grid;gap:14px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+@media(max-width:700px){.scene{grid-template-columns:minmax(0,1fr)}}
+.scene .num{font-family:"Big Shoulders Display",Archivo,system-ui,sans-serif;font-size:28px;color:var(--acc);line-height:1}
+.scene .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.scene textarea{min-height:84px}
+.scene .vid{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--mute);padding:0}
+.scene .vid video{width:100%;height:100%;object-fit:contain}
+.scene .tools{display:flex;gap:6px;flex-wrap:wrap}
+.sbbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.player{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.player video{max-width:min(1200px,100%);max-height:78vh;width:100%;background:#000;border-radius:10px}
+.player .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+</style>
+<section id="view-story" class="story hide" role="tabpanel" aria-labelledby="tab-story">
+  <div class="panel ctl">
+    <div>
+      <h2>Your cast</h2>
+      <p class="small muted" style="margin:0">One character carried through every scene. The image anchors their look; the description is added to every scene prompt.</p>
+    </div>
+    <div class="slot charslot" id="slotChar"></div>
+    <div><label class="f" for="charDesc">Character description</label><textarea id="charDesc" style="min-height:80px" placeholder="Mara, early 30s, short silver hair, red raincoat, silver rings"></textarea></div>
+    <div>
+      <div class="sec-t"><b>Continuity</b></div>
+      <div class="radios" id="contRadios"></div>
+    </div>
+    <div class="params">
+      <div><label class="f" for="sbModel">Model</label><select id="sbModel"></select></div>
+      <div><label class="f" for="sbAspect">Aspect</label><select id="sbAspect"></select></div>
+      <div><label class="f" for="sbLook">Look</label><select id="sbLook"></select></div>
+    </div>
+    <label class="toggle" id="sbAudioWrap"><input type="checkbox" id="sbAudio"> Generate sound with each scene</label>
+  </div>
+  <div>
+    <div class="sbbar">
+      <div><h2>Storyboard</h2><span class="small muted" id="sbSummary"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="playCut">▶ Play the cut</button>
+        <button class="btn pri" id="genAll">Generate all scenes</button>
+      </div>
+    </div>
+    <div id="sbErr" class="err hide" role="alert" style="margin-bottom:12px"></div>
+    <div class="scenes" id="scenes"></div>
+    <button class="btn" id="addScene" style="margin-top:14px;width:100%">+ Add scene</button>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<style>
+.libhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.libhead h2{font-size:clamp(34px,5vw,48px)}
+.spend{font-family:"Big Shoulders Display",Archivo,system-ui,sans-serif;font-size:30px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card .v{aspect-ratio:16/10;background:#000;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;text-align:center;padding:0}
+.card .v video{width:100%;height:100%;object-fit:cover}
+.card .b{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .pr{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .mt{font-size:12px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.libempty{padding:60px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
+</style>
+<section id="view-lib" class="hide" role="tabpanel" aria-labelledby="tab-lib">
+  <div class="libhead">
+    <div><h2>Library</h2><div class="chips" id="libFilter" style="margin-top:8px"></div></div>
+    <div style="text-align:right"><div class="small muted">Estimated spend, all takes</div><div class="spend" id="spend">$0.00</div></div>
+  </div>
+  <div class="grid" id="libGrid"></div>
+  <p class="small muted" style="margin-top:18px">Videos are hosted by fal.ai; links can expire after a while, so open and save the ones you want to keep. This list lives in this browser only.</p>
+</section>
+</main>
+
+<!-- ============ SETTINGS ============ -->
+<style>
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(520px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{font-size:32px;margin-bottom:8px}
+dialog ol{padding-left:20px;margin:8px 0 14px;font-size:14px}
+.drow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+</style>
+<dialog id="keyDlg">
+  <form id="keyForm">
+    <h2>Connect fal.ai</h2>
+    <p class="small muted" style="margin:0">Take One sends your shots to video models hosted on fal.ai. You pay fal.ai directly per second of video.</p>
+    <ol>
+      <li>Sign in at <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener">fal.ai/dashboard/keys</a> and add credit under Billing.</li>
+      <li>Create a key and paste it below.</li>
+    </ol>
+    <label class="f" for="keyInput">fal.ai API key</label>
+    <input type="password" id="keyInput" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-…:xxxxxxxx">
+    <label class="toggle"><input type="checkbox" id="keyRemember" checked> Remember on this computer</label>
+    <p class="small muted" style="margin:0">The key stays in this browser and is only ever sent to fal.ai. Anyone using this browser profile could use it, so leave "Remember" off on a shared computer.</p>
+    <div class="drow">
+      <button type="button" class="btn" id="keyClear">Remove key</button>
+      <button type="button" class="btn" id="keyCancel">Cancel</button>
+      <button type="submit" class="btn pri">Save key</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="player hide" id="player" role="dialog" aria-label="Storyboard playback">
+  <video id="playerVid" controls playsinline></video>
+  <div class="bar"><span id="playerLbl" class="muted"></span><button class="btn sm" id="playerPrev">Previous</button><button class="btn sm" id="playerNext">Next</button><button class="btn sm pri" id="playerClose">Close</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const money=n=>'$'+n.toFixed(2);
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- presets ---------- */
+const CAMS=[
+ ['none','Model decides',''],
+ ['static','Static','Locked-off static camera, no camera movement.'],
+ ['dollyin','Dolly in','The camera slowly dollies in toward the subject.'],
+ ['dollyout','Dolly out','The camera slowly dollies back, revealing the surroundings.'],
+ ['orbit','Orbit','The camera orbits smoothly around the subject in a half circle.'],
+ ['craneup','Crane up','The camera cranes up, rising high above the scene.'],
+ ['cranedown','Crane down','The camera cranes down from high above to eye level.'],
+ ['panl','Pan left','The camera pans slowly to the left.'],
+ ['panr','Pan right','The camera pans slowly to the right.'],
+ ['track','Tracking','The camera tracks alongside the subject as it moves.'],
+ ['hand','Handheld','Handheld camera with subtle natural shake, documentary feel.'],
+ ['fpv','FPV drone','Fast FPV drone shot swooping and diving through the scene.'],
+ ['crash','Crash zoom','A sudden crash zoom onto the subject.'],
+ ['whip','Whip pan','A fast whip pan with motion blur into the next view.'],
+ ['low','Low-angle push','Low-angle camera pushes in slowly, heroic framing.'],
+ ['bullet','Bullet time','Bullet-time: the action freezes while the camera sweeps around the subject.']
+];
+const LOOKS=[
+ ['none','None',''],
+ ['film','35mm film','Shot on 35mm film, shallow depth of field, soft natural grain, cinematic color grade.'],
+ ['ana','Anamorphic','Anamorphic lens, oval bokeh, horizontal lens flares, widescreen cinematic look.'],
+ ['golden','Golden hour','Warm golden-hour sunlight, long soft shadows, glowing highlights.'],
+ ['noir','Noir','High-contrast black-and-white noir lighting with deep shadows.'],
+ ['neon','Neon night','Night scene lit by neon signs, wet reflective surfaces, moody colors.'],
+ ['mv','Music video','Bold saturated colors, stylized lighting, energetic music-video energy.'],
+ ['ad','Product ad','Clean studio lighting, glossy reflections, premium commercial look.'],
+ ['anim','3D animated','Stylized 3D animated film look, soft global illumination, expressive characters.']
+];
+const camText=id=>(CAMS.find(c=>c[0]===id)||CAMS[0])[2];
+const camName=id=>(CAMS.find(c=>c[0]===id)||CAMS[0])[1];
+const lookText=id=>(LOOKS.find(c=>c[0]===id)||LOOKS[0])[2];
+const STARTERS=[
+ 'A lighthouse keeper climbs a spiral staircase as a storm rolls in outside the windows',
+ 'A neon-lit ramen stall in the rain at midnight, steam curling into the light',
+ 'A paper boat drifts down a flooded city street at sunrise',
+ 'A dancer spins alone in an empty warehouse, dust catching the shafts of light'
+];
+
+/* ---------- models (fal.ai endpoints + prices as listed on fal.ai, Dec 2026) ---------- */
+const MODELS={
+ seedance:{name:'Seedance 2.0 Fast',by:'ByteDance',desc:'Native sound, up to 15 s, start and end frames, can chain scenes.',price:'~$0.24/s',
+  durs:['auto','4','5','6','8','10','12','15'],durDef:'5',durLbl:d=>d==='auto'?'Auto':d+' s',
+  aspects:['auto','16:9','9:16','1:1','4:3','3:4','21:9'],aspectDef:'auto',res:['480p','720p'],resDef:'720p',audio:true,neg:false,chain:true,
+  build(p){const i={prompt:p.prompt,duration:p.dur,aspect_ratio:p.aspect,resolution:p.res,generate_audio:!!p.audio};
+   if(p.wantLast)i.return_last_frame=true;
+   if(p.start){i.image_url=p.start;if(p.end)i.end_image_url=p.end;return{ep:'bytedance/seedance-2.0/fast/image-to-video',input:i}}
+   return{ep:'bytedance/seedance-2.0/fast/text-to-video',input:i}},
+  cost(p){const r=0.2419*(p.res==='480p'?0.445:1);return p.dur==='auto'?{lo:4*r,hi:15*r}:{lo:+p.dur*r,hi:+p.dur*r}}},
+ veo:{name:'Veo 3.1 Fast',by:'Google',desc:'Strong realism and dialogue, up to 4K, start and end frames.',price:'$0.10–0.15/s',
+  durs:['4s','6s','8s'],durDef:'8s',durLbl:d=>d.replace('s',' s'),
+  aspects:['auto','16:9','9:16'],aspectDef:'16:9',res:['720p','1080p','4k'],resDef:'720p',audio:true,neg:true,chain:false,
+  build(p){const i={prompt:p.prompt,duration:p.dur,resolution:p.res,generate_audio:!!p.audio};if(p.neg)i.negative_prompt=p.neg;
+   if(p.start&&p.end)return{ep:'fal-ai/veo3.1/fast/first-last-frame-to-video',input:{...i,first_frame_url:p.start,last_frame_url:p.end,aspect_ratio:p.aspect}};
+   if(p.start)return{ep:'fal-ai/veo3.1/fast/image-to-video',input:{...i,image_url:p.start,aspect_ratio:p.aspect}};
+   return{ep:'fal-ai/veo3.1/fast',input:{...i,aspect_ratio:p.aspect==='auto'?'16:9':p.aspect}}},
+  cost(p){const s=parseInt(p.dur),r=p.res==='4k'?(p.audio?.35:.30):(p.audio?.15:.10);return{lo:s*r,hi:s*r}}},
+ kling:{name:'Kling 2.5 Turbo Pro',by:'Kuaishou',desc:'Fluid motion at the lowest price, start and end frames, no sound.',price:'$0.07/s',
+  durs:['5','10'],durDef:'5',durLbl:d=>d+' s',
+  aspects:['16:9','9:16','1:1'],aspectDef:'16:9',res:null,audio:false,neg:true,chain:false,
+  build(p){const i={prompt:p.prompt,duration:p.dur};if(p.neg)i.negative_prompt=p.neg;
+   if(p.start){i.image_url=p.start;if(p.end)i.tail_image_url=p.end;return{ep:'fal-ai/kling-video/v2.5-turbo/pro/image-to-video',input:i}}
+   i.aspect_ratio=p.aspect==='auto'?'16:9':p.aspect;return{ep:'fal-ai/kling-video/v2.5-turbo/pro/text-to-video',input:i}},
+  cost(p){const c=0.35+(+p.dur-5)*0.07;return{lo:c,hi:c}}}
+};
+const fmtCost=c=>c?(Math.abs(c.hi-c.lo)<.005?money(c.lo):money(c.lo)+'–'+money(c.hi)):'—';
+const compose=(prompt,cam,look,desc)=>[desc?`Main character: ${desc.trim().replace(/\.$/,'')}.`:'',(prompt||'').trim(),camText(cam),lookText(look)].filter(Boolean).join(' ');
+
+/* ---------- state ---------- */
+let apiKey=store.get('t1.key','')||'';
+let jobs=store.get('t1.jobs',[]);
+const ui=Object.assign({tab:'create',model:'seedance',cam:'none',look:'none',dur:'5',aspect:'auto',res:'720p',audio:true,neg:'',prompt:'',stageId:null,libFilter:'all'},store.get('t1.ui',{}));
+ui.start='';ui.end='';
+const sb=Object.assign({char:{img:'',desc:''},cont:'character',model:'seedance',aspect:'16:9',look:'film',audio:true,scenes:[]},store.get('t1.sb',{}));
+if(!sb.scenes.length)sb.scenes=[
+ {id:uid(),prompt:'She steps out of a taxi onto a rain-soaked street at night and looks up at a glowing hotel sign.',cam:'low',dur:'5'},
+ {id:uid(),prompt:'Inside the lobby, she shakes rain from her coat and walks toward the front desk.',cam:'track',dur:'5'},
+ {id:uid(),prompt:'Close-up: she notices a key on the counter with her own name engraved on it.',cam:'dollyin',dur:'5'}];
+const saveUI=()=>{const {start,end,...rest}=ui;store.set('t1.ui',rest)};
+const saveJobs=()=>{if(!store.set('t1.jobs',jobs.slice(0,300)))store.set('t1.jobs',jobs.slice(0,80).map(j=>({...j,thumb:''})))};
+const saveSB=()=>{if(!store.set('t1.sb',sb)){store.set('t1.sb',{...sb,char:{...sb.char,img:''}})}};
+
+/* ---------- images ---------- */
+function readImage(file,max){return new Promise((res,rej)=>{
+ if(!file||!/^image\//.test(file.type||'image/')){rej(new Error('Please choose an image file (JPEG, PNG or WebP).'));return}
+ const fr=new FileReader();fr.onerror=()=>rej(new Error('Could not read that file.'));
+ fr.onload=()=>{const im=new Image();im.onload=()=>res(shrink(im,max,.9));im.onerror=()=>rej(new Error("This browser can't open that image. Try a JPEG or PNG."));im.src=fr.result};
+ fr.readAsDataURL(file)})}
+function shrink(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||im.width)*s));c.height=Math.max(1,Math.round((im.naturalHeight||im.height)*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+function thumbOf(dataUrl){return new Promise(r=>{if(!dataUrl){r('');return}const im=new Image();im.onload=()=>r(shrink(im,240,.7));im.onerror=()=>r('');im.src=dataUrl})}
+
+function bindSlot(el,{label,hint,get,set,max=1920}){
+ const draw=()=>{const v=get();
+  el.innerHTML=v?`<img alt="${esc(label)}" src="${v}"><span class="tag">${esc(label)}</span><button class="x" type="button" aria-label="Remove ${esc(label)}">×</button>`
+   :`<b>${esc(label)}</b><span>${esc(hint)}</span><input type="file" accept="image/*" aria-label="Upload ${esc(label)}">`;
+  const x=el.querySelector('.x');if(x)x.onclick=e=>{e.stopPropagation();set('');draw()};
+  const inp=el.querySelector('input');if(inp)inp.onchange=()=>take(inp.files[0])};
+ const take=async f=>{try{set(await readImage(f,max));draw()}catch(e){toast(e.message)}};
+ el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
+ el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+ el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)take(f)});
+ draw();return draw}
+let toastT;function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center';document.body.append(t)}t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3800)}
+
+/* ---------- fal.ai queue API ---------- */
+const NETMSG="Couldn't reach fal.ai. Check your internet connection. If you opened this file inside another app's preview, open it directly in Chrome, Safari or Edge.";
+async function api(url,opt={}){
+ if(!apiKey)throw new Error('Add your fal.ai API key first (top right).');
+ let r;try{r=await fetch(url,{...opt,headers:{Authorization:'Key '+apiKey,...(opt.body?{'Content-Type':'application/json'}:{})}})}catch(e){const er=new Error(NETMSG);er.net=true;throw er}
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok){const er=new Error(errText(r.status,d));er.status=r.status;throw er}
+ return d||{}}
+function errText(st,d){
+ if(st===401||st===403)return 'fal.ai rejected the API key. Check it under the key button (top right).';
+ if(st===402)return 'Your fal.ai account is out of credit. Add credit at fal.ai/dashboard/billing.';
+ let m=d&&(d.detail||d.error||d.message);
+ if(Array.isArray(m))m=m.map(x=>x&&(x.msg||x.message)||JSON.stringify(x)).join('; ');else if(m&&typeof m==='object')m=m.message||JSON.stringify(m);
+ return (m||'The request failed')+` (error ${st})`}
+
+const waiters={};
+const whenDone=job=>['done','failed'].includes(job.status)?Promise.resolve(job):new Promise(r=>(waiters[job.id]=waiters[job.id]||[]).push(r));
+function settle(job){(waiters[job.id]||[]).forEach(r=>r(job));delete waiters[job.id]}
+function fail(job,msg){job.status='failed';job.error=msg;job.ended=Date.now();saveJobs();refresh(true);settle(job)}
+
+async function launch(ep,input,meta){
+ const job={id:uid(),created:Date.now(),status:'submitting',ep,...meta};
+ jobs.unshift(job);saveJobs();refresh(true);
+ try{const d=await api('https://queue.fal.run/'+ep,{method:'POST',body:JSON.stringify(input)});
+  if(!d.request_id)throw new Error('fal.ai did not accept the request.');
+  Object.assign(job,{status:'queued',rid:d.request_id,statusUrl:d.status_url||`https://queue.fal.run/${ep.split('/').slice(0,2).join('/')}/requests/${d.request_id}/status`,responseUrl:d.response_url||`https://queue.fal.run/${ep.split('/').slice(0,2).join('/')}/requests/${d.request_id}`,cancelUrl:d.cancel_url||''});
+  saveJobs();refresh(true);poll(job)}
+ catch(e){fail(job,e.message)}
+ return job}
+
+const polling=new Set();
+async function poll(job){
+ if(polling.has(job.id))return;polling.add(job.id);
+ while(job.status==='queued'||job.status==='running'){
+  await sleep(3000);
+  if(job.status!=='queued'&&job.status!=='running')break;
+  let s;
+  try{s=await api(job.statusUrl);job.misses=0}
+  catch(e){job.misses=(job.misses||0)+1;if(e.status===401||e.status===403||job.misses>8)fail(job,e.message);continue}
+  if(s.status==='IN_QUEUE'){job.status='queued';job.qpos=s.queue_position}
+  else if(s.status==='IN_PROGRESS'){if(job.status!=='running'){job.status='running';job.started=Date.now();refresh(true)}}
+  else if(s.status==='COMPLETED'){
+   try{const d=await api(job.responseUrl);const url=d.video&&d.video.url||d.video_url||(d.videos&&d.videos[0]&&d.videos[0].url);
+    if(!url)throw new Error(errText('?',d));
+    const lf=d.last_frame||d.last_frame_image||d.last_frame_url||d.end_frame;
+    Object.assign(job,{status:'done',videoUrl:url,lastFrame:typeof lf==='string'?lf:(lf&&lf.url)||'',ended:Date.now()});
+    saveJobs();refresh(true);settle(job)}
+   catch(e){fail(job,e.message)}}
+  saveJobs();refresh()}
+ polling.delete(job.id)}
+async function cancelJob(job){
+ if(job.cancelUrl){try{await fetch(job.cancelUrl,{method:'PUT',headers:{Authorization:'Key '+apiKey}})}catch(e){}}
+ fail(job,'Cancelled')}
+
+/* ---------- rendering helpers ---------- */
+const isActive=j=>['submitting','queued','running'].includes(j.status);
+const stLbl=j=>j.status==='done'?'<span class="st done">Ready</span>':j.status==='failed'?`<span class="st failed">${j.error==='Cancelled'?'Cancelled':'Failed'}</span>`:`<span class="st run">${j.status==='queued'?'In queue':j.status==='submitting'?'Sending':'Rendering'}</span>`;
+let lastSig='';
+function refresh(force){
+ const sig=jobs.map(j=>j.id+j.status).join('|')+'#'+ui.stageId;
+ if(!force&&sig===lastSig){renderPill();return}
+ lastSig=sig;renderPill();renderStage();renderStrip();renderScenes();renderLib()}
+function renderPill(){const n=jobs.filter(isActive).length;const p=$('#activePill');p.textContent=n?`${n} rendering`:'';p.classList.toggle('hide',!n);$('#libCount').textContent=jobs.filter(j=>j.status==='done').length||''}
+
+/* ---------- CREATE view ---------- */
+const drawStart=bindSlot($('#slotStart'),{label:'Start frame',hint:'Drop or tap to add a photo',get:()=>ui.start,set:v=>{ui.start=v;updateCreate()}});
+const drawEnd=bindSlot($('#slotEnd'),{label:'End frame',hint:'Optional',get:()=>ui.end,set:v=>{ui.end=v;updateCreate()}});
+$('#swapBtn').onclick=()=>{[ui.start,ui.end]=[ui.end,ui.start];drawStart();drawEnd();updateCreate()};
+
+function chipRow(el,list,get,set){el.innerHTML=list.map(([id,name])=>`<button type="button" class="chip" data-id="${id}" aria-pressed="${get()===id}">${esc(name)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.id);el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===b.dataset.id))}}
+chipRow($('#camChips'),CAMS,()=>ui.cam,v=>{ui.cam=v;updateCreate()});
+chipRow($('#lookChips'),LOOKS,()=>ui.look,v=>{ui.look=v;updateCreate()});
+
+function renderModels(){
+ $('#modelPick').innerHTML=Object.entries(MODELS).map(([k,m])=>`<button type="button" class="mcard" data-m="${k}" aria-pressed="${ui.model===k}"><b>${esc(m.name)}</b><span class="p">${esc(m.price)}</span><span class="d">${esc(m.by)} · ${esc(m.desc)}</span></button>`).join('')}
+$('#modelPick').onclick=e=>{const b=e.target.closest('.mcard');if(!b)return;ui.model=b.dataset.m;fitParams();renderModels();renderParams();updateCreate()};
+function fitParams(){const m=MODELS[ui.model];if(!m.durs.includes(ui.dur))ui.dur=m.durDef;if(!m.aspects.includes(ui.aspect))ui.aspect=m.aspectDef;if(m.res&&!m.res.includes(ui.res))ui.res=m.resDef}
+const opts=(list,cur,lbl=x=>x)=>list.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(lbl(v))}</option>`).join('');
+function renderParams(){const m=MODELS[ui.model];
+ $('#params').innerHTML=`<div><label class="f" for="pDur">Length</label><select id="pDur">${opts(m.durs,ui.dur,m.durLbl)}</select></div>
+ <div><label class="f" for="pAspect">Aspect</label><select id="pAspect">${opts(m.aspects,ui.aspect,v=>v==='auto'?'Match image':v)}</select></div>
+ ${m.res?`<div><label class="f" for="pRes">Quality</label><select id="pRes">${opts(m.res,ui.res,v=>v.toUpperCase())}</select></div>`:''}
+ ${m.audio?`<label class="toggle" style="grid-column:1/-1"><input type="checkbox" id="pAudio"${ui.audio?' checked':''}> Generate sound (music, effects, speech)</label>`:''}`;
+ $('#pDur').onchange=e=>{ui.dur=e.target.value;updateCreate()};
+ $('#pAspect').onchange=e=>{ui.aspect=e.target.value;updateCreate()};
+ if($('#pRes'))$('#pRes').onchange=e=>{ui.res=e.target.value;updateCreate()};
+ if($('#pAudio'))$('#pAudio').onchange=e=>{ui.audio=e.target.checked;updateCreate()};
+ $('#negWrap').classList.toggle('hide',!m.neg)}
+function createParams(){const m=MODELS[ui.model];return{prompt:compose(ui.prompt,ui.cam,ui.look,''),start:ui.start,end:ui.start?ui.end:'',dur:ui.dur,aspect:ui.aspect,res:m.res?ui.res:null,audio:m.audio&&ui.audio,neg:m.neg?ui.neg.trim():''}}
+function updateCreate(){
+ const m=MODELS[ui.model],p=createParams();
+ const kAsp=$('#pAspect');if(kAsp){kAsp.disabled=ui.model==='kling'&&!!ui.start;kAsp.title=kAsp.disabled?'Kling follows the shape of your start frame':''}
+ $('#modeLbl').textContent=ui.start&&ui.end?'Start + end frame → video':ui.start?'Image → video':ui.end?'Add a start frame to use the end frame':'Text → video';
+ $('#costLbl').textContent=fmtCost(m.cost(p));
+ $('#finalPrompt').textContent=p.prompt||'Your idea, camera move and look are combined here.';
+ saveUI()}
+$('#prompt').value=ui.prompt;$('#neg').value=ui.neg;
+$('#prompt').oninput=e=>{ui.prompt=e.target.value;updateCreate();hideErr('#createErr')};
+$('#neg').oninput=e=>{ui.neg=e.target.value;updateCreate()};
+$('#enhanceBtn').onclick=()=>{const add=' Rich detail, natural motion, realistic physics, coherent lighting, sharp focus on the subject.';if(!ui.prompt.includes('natural motion')){ui.prompt=(ui.prompt.trim()+add).trim();$('#prompt').value=ui.prompt;updateCreate()}};
+const showErr=(sel,msg)=>{const e=$(sel);e.textContent=msg;e.classList.remove('hide')};
+const hideErr=sel=>$(sel).classList.add('hide');
+
+$('#goBtn').onclick=async()=>{
+ hideErr('#createErr');
+ if(!apiKey){openKey();return}
+ if(!ui.prompt.trim()){showErr('#createErr','Describe the shot first. Even a short line works.');$('#prompt').focus();return}
+ if(ui.end&&!ui.start){showErr('#createErr','An end frame needs a start frame too. Add one, or use the ⇄ button to make it the start frame.');return}
+ const m=MODELS[ui.model],p=createParams(),{ep,input}=m.build(p);
+ const btn=$('#goBtn');btn.disabled=true;btn.textContent='Sending…';
+ const job=await launch(ep,input,{kind:'shot',model:ui.model,prompt:p.prompt,userPrompt:ui.prompt,cam:ui.cam,look:ui.look,dur:ui.dur,aspect:ui.aspect,res:p.res,audio:p.audio,neg:p.neg,cost:m.cost(p),thumb:await thumbOf(ui.start),mode:$('#modeLbl').textContent});
+ ui.stageId=job.id;saveUI();refresh(true);
+ btn.disabled=false;btn.textContent='Generate shot';
+ if(job.status==='failed')showErr('#createErr',job.error)};
+
+function renderStage(){
+ const shots=jobs.filter(j=>j.kind==='shot');
+ const j=shots.find(x=>x.id===ui.stageId)||shots[0];
+ const st=$('#stage'),meta=$('#stageMeta');
+ if(!j){st.innerHTML=`<div class="empty"><h2>Every great film starts with take one.</h2><p>Drop in a photo or just write an idea on the left, pick a camera move and a model, then hit Generate. Try one of these:</p><div class="starters">${STARTERS.map(s=>`<button type="button" data-starter="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;meta.innerHTML='';return}
+ if(j.status==='done')st.innerHTML=`<video src="${esc(j.videoUrl)}" controls autoplay loop playsinline></video>`;
+ else if(j.status==='failed')st.innerHTML=`<div class="prog"><h3>${j.error==='Cancelled'?'Take cancelled':'That take didn’t render'}</h3><p class="muted" style="max-width:480px">${esc(j.error)}</p></div>`;
+ else st.innerHTML=`<div class="prog"><div class="ring"></div><h3>${j.status==='running'?'Rendering your shot':j.status==='submitting'?'Sending to fal.ai':'Waiting in the queue'}</h3><p class="t">Elapsed <span data-since="${j.created}">0:00</span> · usually 1–4 minutes</p><p class="small muted">You can keep working; it will appear here and in the Library.</p></div>`;
+ const m=MODELS[j.model]||{name:j.model};
+ meta.innerHTML=`<p>${stLbl(j)} &nbsp;<b>${esc(m.name)}</b> · ${esc(j.mode||'')} · ${esc(camName(j.cam))} · est. ${fmtCost(j.cost)}<br>${esc(j.userPrompt||j.prompt)}</p><div class="acts">${jobActs(j)}</div>`}
+function jobActs(j){return (j.status==='done'?`<a class="btn sm" href="${esc(j.videoUrl)}" target="_blank" rel="noopener">Open / save</a>`:'')+
+ (isActive(j)?`<button class="btn sm" data-cancel="${j.id}">Cancel</button>`:'')+
+ `<button class="btn sm" data-remix="${j.id}">Remix</button><button class="btn sm" data-copy="${j.id}">Copy prompt</button>`}
+function renderStrip(){
+ const shots=jobs.filter(j=>j.kind==='shot').slice(0,12);const cur=(jobs.find(x=>x.id===ui.stageId&&x.kind==='shot')||shots[0]||{}).id;
+ $('#strip').innerHTML=shots.length?shots.map(j=>`<button type="button" class="take" data-stage="${j.id}" aria-current="${j.id===cur}"><div class="th" style="${j.thumb?`background-image:url(${j.thumb})`:''}">${j.status==='done'?`<video src="${esc(j.videoUrl)}#t=0.5" muted preload="metadata" playsinline></video>`:j.thumb?'':esc(MODELS[j.model]?.name||'')}</div><span>${stLbl(j)} ${esc(j.userPrompt||j.prompt)}</span></button>`).join(''):'<p class="small muted">Your takes will line up here.</p>'}
+
+/* ---------- STORYBOARD view ---------- */
+bindSlot($('#slotChar'),{label:'Character',hint:'Add a reference photo or drawing of your character',max:1600,get:()=>sb.char.img,set:v=>{sb.char.img=v;saveSB();renderSBSummary()}});
+$('#charDesc').value=sb.char.desc;$('#charDesc').oninput=e=>{sb.char.desc=e.target.value;saveSB()};
+function renderCont(){const m=MODELS[sb.model];if(!m.chain&&sb.cont==='chain')sb.cont='character';
+ const items=[['character','Start every scene from the character image','Best for a consistent look across separate shots.'],['chain','Chain the scenes','Each scene starts on the last frame of the one before, for one continuous take. Seedance only; scenes render one after another.'],['none','Prompt only','Text-to-video using the description. Fastest, least consistent.']];
+ $('#contRadios').innerHTML=items.map(([v,t,d])=>{const dis=v==='chain'&&!m.chain;return`<label class="radio${dis?' dis':''}"><input type="radio" name="cont" value="${v}"${sb.cont===v?' checked':''}${dis?' disabled':''}><span><b>${t}</b><br><span class="muted small">${d}</span></span></label>`}).join('')}
+$('#contRadios').onchange=e=>{sb.cont=e.target.value;saveSB();renderSBSummary()};
+$('#sbModel').innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}"${k===sb.model?' selected':''}>${esc(m.name)}</option>`).join('');
+$('#sbLook').innerHTML=opts(LOOKS.map(l=>l[0]),sb.look,v=>LOOKS.find(l=>l[0]===v)[1]);
+function renderSBParams(){const m=MODELS[sb.model];if(!m.aspects.includes(sb.aspect))sb.aspect=m.aspects.includes('16:9')?'16:9':m.aspectDef;
+ $('#sbAspect').innerHTML=opts(m.aspects,sb.aspect,v=>v==='auto'?'Match image':v);
+ $('#sbAudioWrap').classList.toggle('hide',!m.audio);$('#sbAudio').checked=!!sb.audio;
+ sb.scenes.forEach(s=>{if(!m.durs.includes(s.dur))s.dur=m.durDef})}
+$('#sbModel').onchange=e=>{sb.model=e.target.value;renderSBParams();renderCont();saveSB();renderScenes(true);renderSBSummary()};
+$('#sbAspect').onchange=e=>{sb.aspect=e.target.value;saveSB()};
+$('#sbLook').onchange=e=>{sb.look=e.target.value;saveSB()};
+$('#sbAudio').onchange=e=>{sb.audio=e.target.checked;saveSB();renderSBSummary()};
+function sceneParams(sc,start){const m=MODELS[sb.model];return{prompt:compose(sc.prompt,sc.cam,sb.look,sb.char.desc),start:start||'',end:'',dur:sc.dur,aspect:sb.aspect,res:m.res?m.resDef:null,audio:m.audio&&sb.audio,neg:'',wantLast:sb.cont==='chain'}}
+function renderSBSummary(){const m=MODELS[sb.model];let lo=0,hi=0;sb.scenes.forEach(s=>{const c=m.cost(sceneParams(s,sb.char.img));lo+=c.lo;hi+=c.hi});
+ $('#sbSummary').textContent=`${sb.scenes.length} scene${sb.scenes.length===1?'':'s'} · ${m.name} · est. ${fmtCost({lo,hi})} for all`}
+const sceneJob=sc=>sc.jobId&&jobs.find(j=>j.id===sc.jobId);
+let sceneSig='';
+function renderScenes(force){
+ const sig=sb.scenes.map(s=>s.id+':'+((sceneJob(s)||{}).status||'')).join('|')+sb.model;
+ if(!force&&sig===sceneSig)return;sceneSig=sig;
+ const m=MODELS[sb.model];
+ $('#scenes').innerHTML=sb.scenes.map((s,i)=>{const j=sceneJob(s);
+  const vid=!j?'Not generated yet':j.status==='done'?`<video src="${esc(j.videoUrl)}" controls playsinline preload="metadata"></video>`:j.status==='failed'?`<span style="padding:10px">${esc(j.error)}</span>`:`<span><div class="ring" style="width:40px;height:40px;margin:0 auto 8px"></div>${j.status==='running'?'Rendering':'In queue'} · <span data-since="${j.created}">0:00</span></span>`;
+  return `<article class="scene" data-sid="${s.id}">
+   <div style="display:grid;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="num">Scene ${i+1}</span>${j?stLbl(j):''}</div>
+    <label class="f" for="sp-${s.id}" style="margin:0">What happens</label>
+    <textarea id="sp-${s.id}" data-f="prompt">${esc(s.prompt)}</textarea>
+    <div class="row"><div><label class="f" for="sc-${s.id}">Camera</label><select id="sc-${s.id}" data-f="cam">${opts(CAMS.map(c=>c[0]),s.cam,camName)}</select></div>
+    <div><label class="f" for="sd-${s.id}">Length</label><select id="sd-${s.id}" data-f="dur">${opts(m.durs,s.dur,m.durLbl)}</select></div></div>
+    <div class="tools"><button class="btn sm pri" data-gen="${s.id}"${j&&isActive(j)?' disabled':''}>${j&&j.status==='done'?'Re-take':'Generate'}</button>
+     <button class="btn sm" data-up="${s.id}"${i===0?' disabled':''} aria-label="Move scene ${i+1} up">↑</button><button class="btn sm" data-down="${s.id}"${i===sb.scenes.length-1?' disabled':''} aria-label="Move scene ${i+1} down">↓</button>
+     <button class="btn sm" data-del="${s.id}">Remove</button>${j&&j.status==='done'?`<a class="btn sm" href="${esc(j.videoUrl)}" target="_blank" rel="noopener">Open / save</a>`:''}</div>
+   </div><div class="vid">${vid}</div></article>`}).join('');
+ renderSBSummary()}
+$('#scenes').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const s=sb.scenes.find(x=>x.id===e.target.closest('.scene').dataset.sid);s[f]=e.target.value;saveSB();if(f!=='prompt')renderSBSummary()});
+$('#scenes').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ const idx=id=>sb.scenes.findIndex(x=>x.id===id);
+ if(d.gen){hideErr('#sbErr');const i=idx(d.gen);let start=sb.cont==='none'?'':sb.char.img;
+  if(sb.cont==='chain'&&i>0){const pj=sceneJob(sb.scenes[i-1]);if(pj&&pj.lastFrame)start=pj.lastFrame}
+  await genScene(sb.scenes[i],start)}
+ else if(d.up||d.down){const i=idx(d.up||d.down),k=d.up?i-1:i+1;[sb.scenes[i],sb.scenes[k]]=[sb.scenes[k],sb.scenes[i]];saveSB();renderScenes(true)}
+ else if(d.del){if(b.dataset.armed){sb.scenes.splice(idx(d.del),1);saveSB();renderScenes(true)}else{b.dataset.armed=1;b.textContent='Tap again to remove'}}});
+$('#addScene').onclick=()=>{sb.scenes.push({id:uid(),prompt:'',cam:'none',dur:MODELS[sb.model].durDef});saveSB();renderScenes(true);const t=$$('#scenes textarea');t[t.length-1].focus()};
+async function genScene(sc,start){
+ if(!apiKey){openKey();return null}
+ if(!sc.prompt.trim()){showErr('#sbErr','Each scene needs a line describing what happens.');return null}
+ const m=MODELS[sb.model],p=sceneParams(sc,start),{ep,input}=m.build(p);
+ const job=await launch(ep,input,{kind:'scene',sceneId:sc.id,model:sb.model,prompt:p.prompt,userPrompt:sc.prompt,cam:sc.cam,look:sb.look,dur:sc.dur,cost:m.cost(p),thumb:await thumbOf(start&&start.startsWith('data:')?start:''),mode:'Storyboard scene'});
+ sc.jobId=job.id;saveSB();renderScenes(true);
+ if(job.status==='failed')showErr('#sbErr',job.error);
+ return job}
+let genAllRunning=false;
+$('#genAll').onclick=async()=>{
+ if(!apiKey){openKey();return}
+ if(genAllRunning)return;hideErr('#sbErr');
+ if(sb.scenes.some(s=>!s.prompt.trim())){showErr('#sbErr','Fill in every scene (or remove empty ones) before generating them all.');return}
+ if(sb.cont==='character'&&!sb.char.img){showErr('#sbErr','Add a character image, or switch continuity to "Prompt only".');return}
+ genAllRunning=true;const btn=$('#genAll');btn.disabled=true;btn.textContent='Generating…';
+ try{
+  if(sb.cont==='chain'){let start=sb.char.img;
+   for(const sc of sb.scenes){const j=await genScene(sc,start);if(!j)break;await whenDone(j);if(j.status!=='done'){showErr('#sbErr',`Scene ${sb.scenes.indexOf(sc)+1} failed, so the chain stopped: ${j.error}`);break}start=j.lastFrame||sb.char.img}}
+  else{for(const sc of sb.scenes)await genScene(sc,sb.cont==='none'?'':sb.char.img)}}
+ finally{genAllRunning=false;btn.disabled=false;btn.textContent='Generate all scenes'}};
+
+let cut=[],cutI=0;
+$('#playCut').onclick=()=>{cut=sb.scenes.map(sceneJob).filter(j=>j&&j.status==='done');
+ if(!cut.length){showErr('#sbErr','No finished scenes yet. Generate a few, then play the cut.');return}
+ cutI=0;$('#player').classList.remove('hide');playCut()};
+function playCut(){const v=$('#playerVid');v.src=cut[cutI].videoUrl;$('#playerLbl').textContent=`Shot ${cutI+1} of ${cut.length}`;v.play().catch(()=>{})}
+$('#playerVid').addEventListener('ended',()=>{if(cutI<cut.length-1){cutI++;playCut()}});
+$('#playerNext').onclick=()=>{if(cutI<cut.length-1){cutI++;playCut()}};
+$('#playerPrev').onclick=()=>{if(cutI>0){cutI--;playCut()}};
+const closePlayer=()=>{const v=$('#playerVid');v.pause();v.removeAttribute('src');$('#player').classList.add('hide')};
+$('#playerClose').onclick=closePlayer;
+
+/* ---------- LIBRARY ---------- */
+const FILTERS=[['all','All'],['shot','Shots'],['scene','Storyboard'],['failed','Failed']];
+function renderLib(){
+ $('#libFilter').innerHTML=FILTERS.map(([v,t])=>`<button class="chip" data-lf="${v}" aria-pressed="${ui.libFilter===v}">${t}</button>`).join('');
+ const spend=jobs.filter(j=>j.status==='done').reduce((a,j)=>a+((j.cost&&(j.cost.lo+j.cost.hi)/2)||0),0);$('#spend').textContent=money(spend);
+ const list=jobs.filter(j=>ui.libFilter==='all'?j.status!=='failed':ui.libFilter==='failed'?j.status==='failed':j.kind===ui.libFilter);
+ $('#libGrid').innerHTML=list.length?list.map(j=>`<article class="card"><div class="v">${j.status==='done'?`<video src="${esc(j.videoUrl)}#t=0.5" muted loop playsinline preload="metadata" data-hover></video>`:j.status==='failed'?`<span style="padding:12px">${esc(j.error)}</span>`:`<span>${stLbl(j)}<br><span data-since="${j.created}">0:00</span></span>`}</div>
+  <div class="b"><div class="mt">${stLbl(j)}<span>${esc(MODELS[j.model]?.name||j.model)}</span>·<span>${esc(j.kind==='scene'?'Storyboard':'Shot')}</span>·<span>${new Date(j.created).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>·<span>est. ${fmtCost(j.cost)}</span></div>
+  <div class="pr">${esc(j.userPrompt||j.prompt)}</div><div class="acts">${jobActs(j)}<button class="btn sm" data-rm="${j.id}">Delete</button></div></div></article>`).join('')
+  :`<div class="libempty" style="grid-column:1/-1">${ui.libFilter==='failed'?'No failed takes. Nice.':'Nothing here yet. Generate a shot and it will appear here.'}</div>`}
+$('#libFilter').onclick=e=>{const b=e.target.closest('[data-lf]');if(b){ui.libFilter=b.dataset.lf;saveUI();renderLib()}};
+$('#libGrid').addEventListener('pointerover',e=>{const v=e.target.closest('video[data-hover]');if(v)v.play().catch(()=>{})});
+$('#libGrid').addEventListener('pointerout',e=>{const v=e.target.closest('video[data-hover]');if(v)v.pause()});
+
+/* ---------- shared actions ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-starter],[data-stage],[data-remix],[data-copy],[data-cancel],[data-rm],[data-goto]');if(!b)return;const d=b.dataset;
+ if(d.starter){ui.prompt=d.starter;$('#prompt').value=ui.prompt;updateCreate();$('#prompt').focus()}
+ else if(d.stage){ui.stageId=d.stage;saveUI();refresh(true)}
+ else if(d.goto)setTab(d.goto);
+ else if(d.remix){const j=jobs.find(x=>x.id===d.remix);if(!j)return;
+  if(j.kind==='scene'){setTab('story');return}
+  Object.assign(ui,{prompt:j.userPrompt||'',cam:j.cam||'none',look:j.look||'none',model:j.model in MODELS?j.model:ui.model});
+  if(j.dur)ui.dur=j.dur;if(j.aspect)ui.aspect=j.aspect;if(j.res)ui.res=j.res;if(typeof j.audio==='boolean')ui.audio=j.audio;ui.neg=j.neg||'';
+  fitParams();$('#prompt').value=ui.prompt;$('#neg').value=ui.neg;chipRow($('#camChips'),CAMS,()=>ui.cam,v=>{ui.cam=v;updateCreate()});chipRow($('#lookChips'),LOOKS,()=>ui.look,v=>{ui.look=v;updateCreate()});
+  renderModels();renderParams();updateCreate();setTab('create');toast(j.thumb?'Settings loaded. Add your start frame again if you used one.':'Settings loaded into Create.')}
+ else if(d.copy){const j=jobs.find(x=>x.id===d.copy);try{await navigator.clipboard.writeText(j.prompt);toast('Prompt copied')}catch(err){toast('Copy failed; select the text instead')}}
+ else if(d.cancel){const j=jobs.find(x=>x.id===d.cancel);if(j)cancelJob(j)}
+ else if(d.rm){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';return}
+  jobs=jobs.filter(x=>x.id!==d.rm);sb.scenes.forEach(s=>{if(s.jobId===d.rm)s.jobId=''});saveJobs();saveSB();refresh(true)}});
+
+/* ---------- tabs ---------- */
+function setTab(t){ui.tab=t;saveUI();$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ $('#view-create').classList.toggle('hide',t!=='create');$('#view-story').classList.toggle('hide',t!=='story');$('#view-lib').classList.toggle('hide',t!=='lib');window.scrollTo(0,0)}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* ---------- API key dialog ---------- */
+function renderKey(){$('#keyDot').classList.toggle('on',!!apiKey);$('#keyLbl').textContent=apiKey?'fal.ai connected':'Add API key'}
+function openKey(){$('#keyInput').value=apiKey;$('#keyDlg').showModal();$('#keyInput').focus()}
+$('#openKey').onclick=openKey;
+$('#keyCancel').onclick=()=>$('#keyDlg').close();
+$('#keyClear').onclick=()=>{apiKey='';store.del('t1.key');$('#keyInput').value='';renderKey();$('#keyDlg').close();toast('Key removed')};
+$('#keyForm').onsubmit=e=>{e.preventDefault();const v=$('#keyInput').value.trim();if(!v){$('#keyInput').focus();return}
+ apiKey=v;if($('#keyRemember').checked)store.set('t1.key',v);else store.del('t1.key');renderKey();$('#keyDlg').close();toast('fal.ai key saved');
+ jobs.filter(j=>(j.status==='queued'||j.status==='running')&&j.statusUrl).forEach(poll)};
+
+/* ---------- boot ---------- */
+jobs.forEach(j=>{if(j.status==='submitting'){j.status='failed';j.error='Interrupted before it reached fal.ai. Try again.'}});
+fitParams();renderModels();renderParams();updateCreate();
+renderSBParams();renderCont();renderScenes(true);renderKey();setTab(ui.tab);refresh(true);
+jobs.filter(j=>(j.status==='queued'||j.status==='running')&&j.statusUrl).forEach(poll);
+setInterval(()=>$$('[data-since]').forEach(el=>el.textContent=fmtT(Date.now()-+el.dataset.since)),1000);
+addEventListener('keydown',e=>{if($('#player').classList.contains('hide'))return;if(e.key==='Escape')closePlayer();if(e.key==='ArrowRight')$('#playerNext').click();if(e.key==='ArrowLeft')$('#playerPrev').click()});
+if(!apiKey&&!jobs.length)setTimeout(openKey,400);
+}
+</script>
+</body>
+</html>
