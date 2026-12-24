@@ -2,6 +2,8 @@
 
 **An open-source AI video studio that runs in your browser.** Turn a photo or an idea into a video using the latest models (Seedance 2.0, Veo 3.1 and Kling 2.5), with cinematic camera moves, start and end frame control, and a multi-scene storyboard.
 
+Built by Shane Unger, a Notre Dame film and economics student, as a small passion project to learn how AI video platforms work.
+
 ![Take One studio](screenshot.png)
 
 ## Try it
@@ -56,3 +58,7 @@ Independent project. Not affiliated with fal.ai, ByteDance, Google, Kuaishou or 
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Built by Shane Unger, Notre Dame '29, with [Claude Code](https://claude.com/claude-code) as a coding partner.
